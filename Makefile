@@ -46,6 +46,30 @@ help: ## Display help menu
 # 🚀 CORE COMMANDS
 # ═══════════════════════════════════════════════════════════════
 
+init: ## $(ICON_ROCKET) Initialize project (First run)
+	@echo "$(BLUE)$(ICON_ROCKET) Initializing project...$(RESET)"
+	@if [ ! -f .env ]; then \
+		echo "$(YELLOW)Creating .env file...$(RESET)"; \
+		cp .env.example .env; \
+	fi
+	@if [ ! -f docker-compose.override.yml ]; then \
+		echo "$(YELLOW)Creating docker-compose.override.yml...$(RESET)"; \
+		cp docker-compose.override.yml.example docker-compose.override.yml; \
+	fi
+	@echo "$(YELLOW)Configuring user permissions...$(RESET)"
+	@if ! grep -q "UID=" .env; then \
+		echo "UID=$(shell id -u)" >> .env; \
+		echo "GID=$(shell id -g)" >> .env; \
+	fi
+	@echo "$(GREEN)$(ICON_CHECK) Environment configured$(RESET)"
+	@$(MAKE) up
+	@echo "$(YELLOW)Generating application key...$(RESET)"
+	@docker compose exec app php artisan key:generate
+	@echo "$(YELLOW)Running migrations...$(RESET)"
+	@docker compose exec app php artisan migrate
+	@echo "$(GREEN)$(ICON_CHECK) Project initialized successfully!$(RESET)"
+	@echo "$(CYAN)Open http://localhost:8000 to see your app.$(RESET)\n"
+
 up: ## $(ICON_UP) Start all containers
 	@echo "$(GREEN)$(ICON_UP) Starting containers...$(RESET)"
 	@docker compose up -d

@@ -1,59 +1,70 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# Laravel Docker Project
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+## 🚀 Quick Start (Recommended)
 
-## About Laravel
+Мы используем `Makefile` для автоматизации рутинных задач. Чтобы развернуть проект с нуля:
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+### 1. Клонируйте репозиторий
+```bash
+git clone <repository-url>
+cd <project-folder>
+```
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+### 2. Запустите инициализацию
+Эта команда сама создаст `.env`, настроит права (UID/GID), запустит контейнеры и выполнит миграции.
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+```bash
+make init
+```
 
-## Learning Laravel
+Все! Проект доступен по адресу: http://localhost:8000
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework. You can also check out [Laravel Learn](https://laravel.com/learn), where you will be guided through building a modern Laravel application.
+---
 
-If you don't feel like reading, [Laracasts](https://laracasts.com) can help. Laracasts contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
+## 🛠 Ручная установка (если нет make)
 
-## Laravel Sponsors
+Если вы не можете использовать `make`, выполните следующие шаги вручную:
 
-We would like to extend our thanks to the following sponsors for funding Laravel development. If you are interested in becoming a sponsor, please visit the [Laravel Partners program](https://partners.laravel.com).
+1.  **Скопируйте конфиги:**
+    ```bash
+    cp .env.example .env
+    cp docker-compose.override.yml.example docker-compose.override.yml
+    ```
 
-### Premium Partners
+2.  **Настройте пользователя (Linux/macOS):**
+    Узнайте свой ID (`id -u`) и группу (`id -g`) и пропишите их в `.env`:
+    ```env
+    UID=1000
+    GID=1000
+    ```
+    *Это нужно, чтобы Docker создавал файлы от вашего имени, и у вас не было проблем с правами доступа.*
 
-- **[Vehikl](https://vehikl.com)**
-- **[Tighten Co.](https://tighten.co)**
-- **[Kirschbaum Development Group](https://kirschbaumdevelopment.com)**
-- **[64 Robots](https://64robots.com)**
-- **[Curotec](https://www.curotec.com/services/technologies/laravel)**
-- **[DevSquad](https://devsquad.com/hire-laravel-developers)**
-- **[Redberry](https://redberry.international/laravel-development)**
-- **[Active Logic](https://activelogic.com)**
+3.  **Запустите Docker:**
+    ```bash
+    docker-compose up -d
+    ```
 
-## Contributing
+4.  **Установите зависимости и ключ:**
+    ```bash
+    docker-compose exec app composer install
+    docker-compose exec app php artisan key:generate
+    docker-compose exec app php artisan migrate
+    ```
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+---
 
-## Code of Conduct
+## 💡 Полезные команды
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+| Команда | Описание |
+| :--- | :--- |
+| `make up` | Запустить контейнеры |
+| `make down` | Остановить контейнеры |
+| `make shell` | Зайти в консоль контейнера (bash) |
+| `make db-migrate` | Запустить миграции |
+| `make db-fresh` | Пересоздать базу данных (fresh + seed) |
+| `make logs` | Смотреть логи в реальном времени |
 
-## Security Vulnerabilities
-
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
-
-## License
-
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+Полный список команд можно увидеть, набрав просто:
+```bash
+make
+```

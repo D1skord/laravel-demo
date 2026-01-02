@@ -9,8 +9,6 @@ services:
       - ./:/var/www/html
     networks:
       - laravel
-    depends_on:
-      - db
 
   web:
     image: nginx:alpine
@@ -24,22 +22,6 @@ services:
       - laravel
     depends_on:
       - app
-
-  db:
-    image: mysql:8.0
-    container_name: laravel-mysql
-    restart: unless-stopped
-    ports:
-      - '${FORWARD_DB_PORT:-3306}:3306'
-    environment:
-      MYSQL_ROOT_PASSWORD: root
-      MYSQL_DATABASE: laravel
-      MYSQL_USER: laravel
-      MYSQL_PASSWORD: laravel
-    volumes:
-      - dbdata:/var/lib/mysql
-    networks:
-      - laravel
 
 networks:
   laravel:
